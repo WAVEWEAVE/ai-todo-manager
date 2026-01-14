@@ -83,7 +83,7 @@ const LoginPage = () => {
             <div className="p-2 rounded-lg bg-primary/10">
               <Sparkles className="size-6 text-primary" />
             </div>
-            <h1 className="text-2xl font-bold text-foreground">AI 할 일 관리</h1>
+            <h1 className="text-2xl font-bold text-foreground">AI가 도와주는 스마트한 할 일 관리</h1>
           </div>
           <p className="text-muted-foreground text-sm leading-relaxed">
             자연어로 할 일을 입력하면 구조화된 일정으로 자동 등록되고,
