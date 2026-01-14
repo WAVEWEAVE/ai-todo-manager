@@ -1,0 +1,232 @@
+---
+title: AI 할 일 관리 웹서비스 개발 규칙
+version: 1.0
+priority: high
+---
+
+# AI 할 일 관리 웹서비스 개발 규칙
+
+## 0. 규칙 적용 참고사항
+
+### 0.1 기존 코드와 새 코드 구분
+- **기존 코드**: 프로젝트에 이미 존재하는 코드는 점진적으로 규칙에 맞춰 리팩토링
+- **새로 작성하는 코드**: 반드시 이 규칙을 준수해야 함
+- **Shadcn/ui 컴포넌트**: `components/ui/` 디렉토리의 Shadcn/ui에서 자동 생성된 컴포넌트는 예외적으로 `function` 키워드 사용 허용
+  - 예: `components/ui/input.tsx`, `components/ui/button.tsx` 등
+  - 이는 Shadcn/ui의 표준 패턴을 따르기 위함
+- **커스텀 컴포넌트**: `components/ui/` 외부의 모든 커스텀 컴포넌트는 화살표 함수 사용 필수
+
+### 0.2 규칙 우선순위
+1. 새로 작성하는 모든 코드는 규칙 준수 필수
+2. 기존 코드 수정 시 해당 부분을 규칙에 맞게 리팩토링
+3. 리팩토링이 어려운 경우 주석으로 예외 사유 명시
+
+## 1. 프로젝트 특성
+
+### 1.1 아키텍처
+- **Next.js 15 App Router** 기반의 웹 애플리케이션
+- 서버 컴포넌트와 클라이언트 컴포넌트를 적절히 분리하여 사용
+- React Server Components의 이점을 최대한 활용
+
+### 1.2 사용자 경험 우선 원칙
+- **로딩 상태**: 모든 비동기 작업에 대해 로딩 UI를 제공한다
+  - Suspense 경계를 적절히 설정
+  - Skeleton UI 또는 Spinner를 활용
+- **빈 상태**: 데이터가 없을 때 사용자에게 명확한 안내를 제공한다
+  - Empty State 컴포넌트 활용
+  - 사용자 행동을 유도하는 메시지 제공
+- **오류 상태**: 오류 발생 시 사용자 친화적인 메시지를 표시한다
+  - Error Boundary 구현
+  - 한글로 된 친절한 오류 메시지
+- **상호작용 지연 최소화**: 
+  - Optimistic UI 업데이트 적용
+  - 적절한 캐싱 전략 사용
+  - 필요한 경우에만 클라이언트 컴포넌트 사용
+
+### 1.3 오류 처리 철저
+- **서버 측 오류 처리**:
+  - 모든 API Route와 Server Action에서 try-catch 사용
+  - 개발 환경에서는 상세한 에러 로그 출력
+  - 프로덕션 환경에서는 민감한 정보 제거
+- **클라이언트 측 오류 처리**:
+  - Error Boundary로 예상치 못한 오류 포착
+  - 네트워크 오류, 유효성 검사 오류 등 구분하여 처리
+- **사용자 메시지**:
+  - 모든 오류 메시지는 한글로 제공
+  - 기술적인 용어보다는 사용자가 이해하기 쉬운 표현 사용
+  - 해결 방법이나 다음 단계를 제시
+
+## 2. 기술 스택
+
+### 2.1 핵심 프레임워크
+- **Next.js 15**: App Router 사용
+  - Server Components 기본 사용
+  - Client Components는 `'use client'` 지시어로 명시
+  - Route Handler와 Server Actions 적극 활용
+
+### 2.2 언어 및 타입
+- **TypeScript**: 필수 사용
+  - `strict: true` 모드 권장
+  - `any` 타입 사용 금지 (불가피한 경우 `unknown` 사용)
+  - 타입 정의는 명확하게 작성
+
+### 2.3 스타일링
+- **Tailwind CSS**: 유틸리티 기반 스타일링
+  - 커스텀 색상은 `tailwind.config.ts`에서 정의
+  - 반응형 디자인을 위한 breakpoint 활용
+- **Shadcn/ui**: UI 컴포넌트 라이브러리
+  - 기존 컴포넌트 활용 우선
+  - 필요시 커스터마이징
+
+### 2.4 AI 및 데이터
+- **AI SDK**: AI 모델 연동
+  - 환경 변수로 API 키 관리
+  - 스트리밍 응답 처리
+- **인증/데이터베이스**: Shadcn/ui와 통합된 솔루션 사용
+
+### 2.5 코드 품질
+- **ESLint**: Next.js 및 TypeScript 규칙 준수
+  - 빌드 전 ESLint 검사 필수
+  - 규칙 위반 시 수정 후 커밋
+
+## 3. 코딩 스타일
+
+### 3.1 컴포넌트 작성 규칙
+- **함수형 컴포넌트 기본 사용**: 클래스 컴포넌트 사용 금지
+- **화살표 함수 사용**: 모든 커스텀 컴포넌트는 화살표 함수로 작성
+  ```typescript
+  // ✅ 좋은 예 (커스텀 컴포넌트)
+  const TodoList = () => {
+    return <div>...</div>;
+  };
+  
+  // ❌ 나쁜 예 (커스텀 컴포넌트)
+  function TodoList() {
+    return <div>...</div>;
+  }
+  ```
+- **Shadcn/ui 컴포넌트 예외**: `components/ui/` 디렉토리의 Shadcn/ui 컴포넌트는 `function` 키워드 사용 허용
+  ```typescript
+  // ✅ 허용됨 (Shadcn/ui 컴포넌트)
+  function Input({ className, ...props }: React.ComponentProps<"input">) {
+    return <input {...props} />;
+  }
+  ```
+
+### 3.2 파일 명명 규칙
+- **컴포넌트 파일**: 파스칼 케이스 사용
+  - 예: `TodoList.tsx`, `UserProfile.tsx`, `TaskItem.tsx`
+- **유틸리티 파일**: 케밥 케이스 또는 카멜 케이스
+  - 예: `format-date.ts`, `api-client.ts`
+- **훅 파일**: `use-` 접두사와 케밥 케이스
+  - 예: `use-todo.ts`, `use-auth.ts`
+
+### 3.3 주석 및 문서화
+- **한글 주석 필수**: 모든 함수/컴포넌트 상단에 한 문장 개요 작성
+- **JSDoc 한글 작성**: 복잡한 함수는 JSDoc으로 상세 설명
+  ```typescript
+  /**
+   * 할 일 목록을 가져오는 함수
+   * @param userId - 사용자 ID
+   * @returns 할 일 목록 배열
+   */
+  const fetchTodos = async (userId: string): Promise<Todo[]> => {
+    // ...
+  };
+  ```
+- **인라인 주석**: 복잡한 로직에 한글 주석 추가
+
+### 3.4 컴포넌트 구조
+```typescript
+'use client'; // 클라이언트 컴포넌트인 경우에만
+
+import { useState } from 'react';
+
+/**
+ * 할 일 목록을 표시하는 컴포넌트
+ */
+const TodoList = () => {
+  const [todos, setTodos] = useState<Todo[]>([]);
+
+  return (
+    <div>
+      {/* 컴포넌트 내용 */}
+    </div>
+  );
+};
+
+export default TodoList;
+```
+
+### 3.5 타입 정의
+- **인터페이스 우선**: 타입 별칭보다 인터페이스 사용 권장
+- **명확한 타입명**: 타입 이름은 명확하고 의미있게 작성
+  ```typescript
+  // ✅ 좋은 예
+  interface TodoItem {
+    id: string;
+    title: string;
+    completed: boolean;
+  }
+  
+  // ❌ 나쁜 예
+  type Todo = {
+    id: string;
+    title: string;
+  };
+  ```
+
+### 3.6 상태 관리
+- **로컬 상태**: `useState`, `useReducer` 사용
+- **서버 상태**: Server Components와 Server Actions 활용
+- **전역 상태**: 필요한 경우에만 Context API 또는 상태 관리 라이브러리 사용
+
+### 3.7 비동기 처리
+- **Server Components**: async/await 직접 사용
+- **Client Components**: useEffect와 적절한 로딩/에러 상태 관리
+- **Server Actions**: form action과 함께 사용
+
+### 3.8 ESLint 규칙 준수
+- 모든 ESLint 규칙을 준수한다
+- 빌드 전 자동 검사 통과 필수
+- 경고도 가능한 한 해결한다
+
+## 4. 추가 개발 가이드라인
+
+### 4.1 접근성
+- **시맨틱 HTML 사용**: `<div>` 대신 적절한 HTML 태그 사용 (`<nav>`, `<main>`, `<section>`, `<article>` 등)
+- **ARIA 속성 적절히 활용**: 
+  - 버튼에 `aria-label` 추가 (아이콘만 있는 경우)
+  - 폼 입력에 `aria-describedby`로 오류 메시지 연결
+  - 모달/다이얼로그에 `aria-modal="true"` 설정
+- **키보드 네비게이션 지원**: 
+  - 모든 인터랙티브 요소는 키보드로 접근 가능해야 함
+  - Tab 순서가 논리적으로 구성되어야 함
+  - 할 일 항목 삭제/완료 등 주요 액션은 키보드 단축키 제공 고려
+
+### 4.2 성능 최적화
+- **이미지 최적화**: 
+  - Next.js `Image` 컴포넌트 필수 사용
+  - 적절한 `width`, `height` 또는 `fill` 속성 설정
+  - `priority` 속성은 Above the Fold 이미지에만 사용
+- **코드 스플리팅**: 
+  - Next.js App Router의 자동 코드 스플리팅 활용
+  - 큰 라이브러리는 동적 import 고려 (`import()`)
+- **리렌더링 최적화**: 
+  - `React.memo`는 props가 자주 변경되지 않는 리스트 아이템에 사용
+  - `useMemo`는 복잡한 계산 결과 캐싱에 사용
+  - `useCallback`은 자식 컴포넌트에 전달하는 함수에 사용
+  - 할 일 목록이 길어질 경우 가상화(virtualization) 고려
+- **서버 컴포넌트 활용**: 
+  - 데이터 페칭은 Server Components에서 수행
+  - 클라이언트 컴포넌트는 인터랙션만 담당
+
+### 4.3 환경 변수
+- `.env.local`에 민감한 정보 저장
+- `.env.example`에 예시 제공 (실제 값 제외)
+- 환경 변수는 `NEXT_PUBLIC_` 접두사로 공개 변수 구분
+
+### 4.4 Git 커밋 메시지
+- 한글로 명확하게 작성
+- 변경 사항을 구체적으로 기술
+- 예: "할 일 추가 기능 구현", "로딩 상태 UI 개선"
